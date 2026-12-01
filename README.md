@@ -1,4 +1,4 @@
-# Plot focal mechanism PT-axes into polar and triangle diagrams
+# Tools suite for seismic source analysis: Polar PT-axes and triangle diagrams
 
 Tools suite for double-couple seismic source analysis: Plot focal mechanism PT-axes into polar diagram, triangle diagram, and polar histograms of strike azimuths and dip angles.
 
