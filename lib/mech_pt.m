@@ -1,5 +1,5 @@
-function [P_polarThe,P_polarRho,T_polarThe,T_polarRho] = mech_pt(strike,dip,rake)
-% MECH_PT Returns PT-axes in polarplot Theta and Rho.
+function [P_polarThe, P_polarRho, T_polarThe, T_polarRho] = mech_pt(strike, dip, rake)
+% MECH_PT Returns PT-axes in polarplot Theta and Rho (Lambert projection).
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -9,11 +9,11 @@ function [P_polarThe,P_polarRho,T_polarThe,T_polarRho] = mech_pt(strike,dip,rake
 % Revision 2018/07: The first version of the function
 % Revision 2018/12: Enhanced version
 % Revision 2026/04: New Matlab version
-% Tested in Matlab R2025b
+% Tested in Matlab R2023b, R2025b
 % Method:
-% Hallo,M., Oprsal,I., Asano,K., Gallovic,F. (2019): Seismotectonics of the 2018
-%      Northern Osaka M6.1 earthquake and its aftershocks: joint movements
-%      on strike-slip and reverse faults in inland Japan, Earth,
+% Hallo,M., Oprsal,I., Asano,K., Gallovic,F. (2019): Seismotectonics of the
+%      2018 Northern Osaka M6.1 earthquake and its aftershocks: joint
+%      movements on strike-slip and reverse faults in inland Japan, Earth,
 %      Planets and Space, 71:34. https://doi.org/10.1186/s40623-019-1016-8
 %
 % Copyright (C) 2018 Miroslav Hallo
@@ -29,7 +29,7 @@ function [P_polarThe,P_polarRho,T_polarThe,T_polarRho] = mech_pt(strike,dip,rake
 % ANY WARRANTY. We would like to kindly ask you to acknowledge the authors
 % and don't remove their names from the code.
 %
-% You should have received copy of the GNU General Public License along
+% You should have received a copy of the GNU General Public License along
 % with this program. If not, see <http://www.gnu.org/licenses/>.
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -80,7 +80,7 @@ for i=1:N
     T_azimuth(i) = atan2d(T_osa(i,1),T_osa(i,2));
     T_theta(i) = acosd(abs(T_osa(i,3)));
     
-    % Convert to projection
+    % Convert to Lambert projection
     P_x(i) = -sqrt(2.) * sind(P_theta(i)/2) .* sind(P_azimuth(i));
     P_y(i) = -sqrt(2.) * sind(P_theta(i)/2) .* cosd(P_azimuth(i));
     
