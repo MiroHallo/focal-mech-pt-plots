@@ -13,14 +13,14 @@ function [mClass, dP, dT, dB] = mech_class(strike, dip, rake)
 % Revision 2018/07: The first version of the function
 % Revision 2018/12: Enhanced version
 % Revision 2026/04: New Matlab version
-% Tested in Matlab R2025b
+% Tested in Matlab R2023b, R2025b
 % Method:
 % Frohlich,C. (1992): Triangle diagrams: ternary graphs to display similarity
 %      and diversity of earthquake focal mechanisms, Physics of the Earth and 
 %      Planetary Interiors, 75, 193-198. https://doi.org/10.1016/0031-9201(92)90130-N
-% Hallo,M., Oprsal,I., Asano,K., Gallovic,F. (2019): Seismotectonics of the 2018
-%      Northern Osaka M6.1 earthquake and its aftershocks: joint movements
-%      on strike-slip and reverse faults in inland Japan, Earth,
+% Hallo,M., Oprsal,I., Asano,K., Gallovic,F. (2019): Seismotectonics of the
+%      2018 Northern Osaka M6.1 earthquake and its aftershocks: joint
+%      movements on strike-slip and reverse faults in inland Japan, Earth,
 %      Planets and Space, 71:34. https://doi.org/10.1186/s40623-019-1016-8
 %
 % Copyright (C) 2018 Miroslav Hallo
@@ -36,7 +36,7 @@ function [mClass, dP, dT, dB] = mech_class(strike, dip, rake)
 % ANY WARRANTY. We would like to kindly ask you to acknowledge the authors
 % and don't remove their names from the code.
 %
-% You should have received copy of the GNU General Public License along
+% You should have received a copy of the GNU General Public License along
 % with this program. If not, see <http://www.gnu.org/licenses/>.
 % 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
