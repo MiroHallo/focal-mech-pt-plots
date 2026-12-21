@@ -1,7 +1,7 @@
 % PLOT_TRIANGLE Plot source focal mechanisms into triangle diagram.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% 
-% Classification of source focal mechanisms and plot into triangle diagram 
+%
+% Classification of source focal mechanisms and plot into triangle diagram
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -12,17 +12,17 @@
 % Revision 2018/12: Enhanced version
 % Revision 2019/02: Plot the class boundaries and "Odd" class legends
 % Revision 2026/04: New Matlab version
-% Tested in Matlab R2025b
+% Tested with Matlab R2023b, R2025b (targeted on R2020b+)
 % Method:
 % Frohlich,C. (1992): Triangle diagrams: ternary graphs to display similarity
-%      and diversity of earthquake focal mechanisms, Physics of the Earth and 
+%      and diversity of earthquake focal mechanisms, Physics of the Earth and
 %      Planetary Interiors, 75, 193-198. https://doi.org/10.1016/0031-9201(92)90130-N
-% Hallo,M., Oprsal,I., Asano,K., Gallovic,F. (2019): Seismotectonics of the 2018
-%      Northern Osaka M6.1 earthquake and its aftershocks: joint movements
-%      on strike-slip and reverse faults in inland Japan, Earth,
+% Hallo,M., Oprsal,I., Asano,K., Gallovic,F. (2019): Seismotectonics of the
+%      2018 Northern Osaka M6.1 earthquake and its aftershocks: joint
+%      movements on strike-slip and reverse faults in inland Japan, Earth,
 %      Planets and Space, 71:34. https://doi.org/10.1186/s40623-019-1016-8
 %
-% Copyright (C) 2018,2019 Miroslav Hallo
+% Copyright (C) 2018,2019,2026 Miroslav Hallo
 %
 % This program is published under the GNU General Public License (GNU GPL).
 %
@@ -35,9 +35,9 @@
 % ANY WARRANTY. We would like to kindly ask you to acknowledge the authors
 % and don't remove their names from the code.
 %
-% You should have received copy of the GNU General Public License along
+% You should have received a copy of the GNU General Public License along
 % with this program. If not, see <http://www.gnu.org/licenses/>.
-% 
+%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % INIT:
 close all;
@@ -50,17 +50,29 @@ addpath(fullfile(projRoot, 'lib'));
 % INPUT:
 
 % Input text file with Strike, Dip, Rake of double-couple focal mechanisms [deg]
-sdr_file = 'example_sdr.txt';
+SDR_FILE = 'example_sdr.txt';
 
-% Plot grid (strike-slip, normal, reverse)
-pGrid = 1;
+% Plot grid (strike-slip, normal, reverse, 1:YES, 0:NO)
+P_GRID = 1;
 
-% Plot secondary grid (90, 80, ... deg)
-pSecGrid = 1;
+% Plot secondary grid (90, 80, ... deg, 1:YES, 0:NO)
+P_SEC_GRID = 1;
 
-% Plot additional legend of odd focal mechanisms
-pAddOdd = 1;
+% Plot additional legend of odd focal mechanisms (1:YES, 0:NO)
+P_ADD_ODD = 1;
 
+% Dots per inch for output figures
+DPI = 600;
+
+% Size of font for output figure titles
+FONT_SZ = 8;
+
+% Size of markers in the triangle diagram
+MARKER_SZ = 5;
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Constants
 % Color RGB codes
 coloF = [
     0.20, 0.20, 0.20;  % Dark Grey (Odd)
@@ -68,8 +80,6 @@ coloF = [
     0.20, 0.65, 0.30;  % Muted Green (Normal)
     0.20, 0.45, 0.75   % Muted Blue (Reverse)
 ];
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % Create directory for results
 resDir = fullfile(projRoot, 'results');
@@ -83,7 +93,7 @@ outfile = [char(timestamp),'_triangle'];
 
 % Read file with Strike, Dip, Rake
 try
-    fid = fopen(sdr_file,'r');
+    fid = fopen(SDR_FILE,'r');
     sdrlist = textscan(fid,'%f %f %f %[^\n]', 'CommentStyle', '#');
     fclose(fid);
 catch
@@ -96,7 +106,9 @@ sdr = [sdrlist{1,1} sdrlist{1,2} sdrlist{1,3}];
 [mClassAll, dPAll, dTAll, dBAll] = mech_class(sdr(:,1), sdr(:,2), sdr(:,3));
 
 % Figure
-figure('color','w');
+width_cm = 12;
+height_cm = 12;
+figh = figure('Units', 'centimeters', 'Position', [2, 2, width_cm, height_cm], 'Color', [1 1 1]);
 hold on
 
 % Reference dip angle where sind(dN) = 1/sqrt(3)
@@ -120,7 +132,7 @@ v3 = (cosd(dN)*sind(dB)-sind(dN)*cosd(dB)*cosd(z))/(sind(dN)*sind(dB)+cosd(dN)*c
 plot([h1 h2 h3 h1],[v1 v2 v3 v1],'-k')
 
 % Plot Secondary Grid
-if pSecGrid
+if P_SEC_GRID
     Np = 100;
     for dd = 20:10:80
         h1_grid = zeros(1,Np);
@@ -134,7 +146,7 @@ if pSecGrid
             v1_grid(i) = (cosd(dN)*sind(dB)-sind(dN)*cosd(dB)*cosd(z))/(sind(dN)*sind(dB)+cosd(dN)*cosd(dB)*cosd(z));
         end
         plot(h1_grid,v1_grid,'-','Color',[0.9 0.9 0.9],'LineWidth',0.5)
-        text(h1_grid(end),v1_grid(end)-0.08,num2str(dd),'VerticalAlignment','top','HorizontalAlignment','center','Color','k')
+        text(h1_grid(end),v1_grid(end)-0.08,num2str(dd),'VerticalAlignment','top','HorizontalAlignment','center','Color','k','FontSize', FONT_SZ)
         
         h2_grid = zeros(1,Np);
         v2_grid = zeros(1,Np);
@@ -149,7 +161,7 @@ if pSecGrid
         end
         [h2_grid,ind] = sort(h2_grid);
         plot(h2_grid,v2_grid(ind),'-','Color',[0.9 0.9 0.9],'LineWidth',0.5)
-        text(h2_grid(1)-0.1,v2_grid(1),num2str(dd),'VerticalAlignment','bottom','HorizontalAlignment','right','Color','k')
+        text(h2_grid(1)-0.1,v2_grid(1),num2str(dd),'VerticalAlignment','bottom','HorizontalAlignment','right','Color','k','FontSize', FONT_SZ)
         
         h3_grid = zeros(1,Np);
         v3_grid = zeros(1,Np);
@@ -162,17 +174,17 @@ if pSecGrid
             v3_grid(i) = (cosd(dN)*sind(dB)-sind(dN)*cosd(dB)*cosd(z))/(sind(dN)*sind(dB)+cosd(dN)*cosd(dB)*cosd(z));
         end
         plot(h3_grid,v3_grid,'-','Color',[0.9 0.9 0.9],'LineWidth',0.5)
-        text(h3_grid(1)+0.1,v3_grid(1),num2str(dd),'VerticalAlignment','bottom','HorizontalAlignment','left','Color','k')
+        text(h3_grid(1)+0.1,v3_grid(1),num2str(dd),'VerticalAlignment','bottom','HorizontalAlignment','left','Color','k','FontSize', FONT_SZ)
     end
     
-    text(0,-1.08,'\delta_P (\circ)','VerticalAlignment','bottom','HorizontalAlignment','center','Color','k')
-    text(-0.9,0.5,'\delta_B (\circ)','VerticalAlignment','bottom','HorizontalAlignment','center','Rotation',60,'Color','k')
-    text(0.9,0.5,'\delta_T (\circ)','VerticalAlignment','bottom','HorizontalAlignment','center','Rotation',-60,'Color','k')
+    text(0,-1.08,'\delta_P (\circ)','VerticalAlignment','bottom','HorizontalAlignment','center','Color','k','FontSize', FONT_SZ)
+    text(-0.9,0.5,'\delta_B (\circ)','VerticalAlignment','bottom','HorizontalAlignment','center','Rotation',60,'Color','k','FontSize', FONT_SZ)
+    text(0.9,0.5,'\delta_T (\circ)','VerticalAlignment','bottom','HorizontalAlignment','center','Rotation',-60,'Color','k','FontSize', FONT_SZ)
     
 end
 
 % Plot Major Grid
-if pGrid
+if P_GRID
     Np = 100;
     plot(0,0,'+','Color',[0.9 0.9 0.9])
     
@@ -224,7 +236,7 @@ for i=1:length(mClassAll)
     
     h = (cosd(dB)*sind(z)) / (sind(dN)*sind(dB)+cosd(dN)*cosd(dB)*cosd(z));
     v = (cosd(dN)*sind(dB)-sind(dN)*cosd(dB)*cosd(z))/(sind(dN)*sind(dB)+cosd(dN)*cosd(dB)*cosd(z));
-    plot(h,v,'o','MarkerFaceColor',coloF(mClassAll(i)+1,:),'MarkerEdgeColor',coloF(mClassAll(i)+1,:),'MarkerSize',7)
+    plot(h,v,'o','MarkerFaceColor',coloF(mClassAll(i)+1,:),'MarkerEdgeColor',coloF(mClassAll(i)+1,:),'MarkerSize',MARKER_SZ)
 end
 
 % Plot Focal Mechanisms
@@ -233,7 +245,7 @@ bb([0,45,90], h2, v2, 0.12, 0, coloF(4,:))
 bb([45,90,180], h3, v3, 0.12, 0, coloF(2,:))
 
 % Plot Additional Focal Mechanisms
-if pAddOdd
+if P_ADD_ODD
     SDRodd = [0,90,-90];
     [~,dP,dT,dB] = mech_class(SDRodd(1),SDRodd(2),SDRodd(3));
     z = atand(sind(dT)/sind(dP))-45;
@@ -261,8 +273,7 @@ axis equal
 axis off
 
 % Save image
-exportgraphics(gcf, fullfile(resDir, [outfile,'.png']), 'Resolution', 300);
-exportgraphics(gcf, fullfile(resDir, [outfile,'.pdf']), 'ContentType', 'vector');
+exportgraphics(gcf, fullfile(resDir, [outfile,'.png']), 'Resolution', DPI, 'BackgroundColor', 'white');
+exportgraphics(gcf, fullfile(resDir, [outfile,'.pdf']), 'ContentType', 'vector', 'BackgroundColor', 'white');
 
 fprintf('Figures successfully saved as: %s.png and %s.pdf\n', outfile, outfile);
-

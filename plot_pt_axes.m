@@ -1,6 +1,6 @@
 % PLOT_PT_AXES Plot PT-axes into polarplot diagram.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% 
+%
 % Plot PT-axes into polarplot diagram
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -11,14 +11,14 @@
 % Revision 2018/07: The first version of the function
 % Revision 2018/12: Enhanced version
 % Revision 2026/04: New Matlab version
-% Tested in Matlab R2025b
+% Tested with Matlab R2023b, R2025b (targeted on R2020b+)
 % Method:
-% Hallo,M., Oprsal,I., Asano,K., Gallovic,F. (2019): Seismotectonics of the 2018
-%      Northern Osaka M6.1 earthquake and its aftershocks: joint movements
-%      on strike-slip and reverse faults in inland Japan, Earth,
+% Hallo,M., Oprsal,I., Asano,K., Gallovic,F. (2019): Seismotectonics of the
+%      2018 Northern Osaka M6.1 earthquake and its aftershocks: joint
+%      movements on strike-slip and reverse faults in inland Japan, Earth,
 %      Planets and Space, 71:34. https://doi.org/10.1186/s40623-019-1016-8
 %
-% Copyright (C) 2018 Miroslav Hallo
+% Copyright (C) 2018,2026 Miroslav Hallo
 %
 % This program is published under the GNU General Public License (GNU GPL).
 %
@@ -31,9 +31,9 @@
 % ANY WARRANTY. We would like to kindly ask you to acknowledge the authors
 % and don't remove their names from the code.
 %
-% You should have received copy of the GNU General Public License along
+% You should have received a copy of the GNU General Public License along
 % with this program. If not, see <http://www.gnu.org/licenses/>.
-% 
+%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % INIT:
 close all;
@@ -46,7 +46,13 @@ addpath(fullfile(projRoot, 'lib'));
 % INPUT:
 
 % Input text file with Strike, Dip, Rake of double-couple focal mechanisms [deg]
-sdr_file = 'example_sdr.txt';
+SDR_FILE = 'example_sdr.txt';
+
+% Dots per inch for output figures
+DPI = 600;
+
+% Size of font for output figure titles
+FONT_SZ = 10;
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -62,7 +68,7 @@ outfile = [char(timestamp),'_pt_axes'];
 
 % Read file with Strike, Dip, Rake
 try
-    fid = fopen(sdr_file,'r');
+    fid = fopen(SDR_FILE,'r');
     sdrlist = textscan(fid,'%f %f %f %[^\n]', 'CommentStyle', '#');
     fclose(fid);
 catch
@@ -72,37 +78,40 @@ total = length(sdrlist{1,1});
 sdr = [sdrlist{1,1} sdrlist{1,2} sdrlist{1,3}];
 
 % Prepare Theta and Rho of all PT-axes
-[P_polarThe,P_polarRho,T_polarThe,T_polarRho] = mech_pt(sdr(:,1),sdr(:,2),sdr(:,3));
+[P_polarThe, P_polarRho, T_polarThe, T_polarRho] = mech_pt(sdr(:,1), sdr(:,2), sdr(:,3));
 
 % Prepare polar axes
 fang = 0 : 0.1 : 360;
 frad = fang .* pi/180;
 
 % Plot figure
-figure('color','white');
+width_cm = 12;
+height_cm = 12;
+figh = figure('Units', 'centimeters', 'Position', [2, 2, width_cm, height_cm], 'Color', [1 1 1]);
 
 polarplot(frad, ones(1,length(fang)), 'k', 'LineWidth', 1.0, 'HandleVisibility', 'off');
 hold on;
-polarplot(P_polarThe, P_polarRho, 'ro', 'MarkerSize', 7, 'LineWidth', 1.2);
-polarplot(T_polarThe, T_polarRho,'b+', 'MarkerSize', 7, 'LineWidth', 1.2);
+polarplot(P_polarThe, P_polarRho, 'ro', 'MarkerSize', 5, 'LineWidth', 1.0);
+polarplot(T_polarThe, T_polarRho,'b+', 'MarkerSize', 5, 'LineWidth', 1.0);
 
 ax = gca;
 ax.ThetaTick = 0:22.5:360;
 ax.ThetaZeroLocation = 'top';
 ax.ThetaDir = 'clockwise';
 ax.ThetaTickLabels = {'N','','NE','','E','','SE','','S','','SW','','W','','NW',''};
+ax.RLim = [0 1];
+ax.RTick = sqrt(2) * sind((0:15:90) / 2); % Lambert projection
 ax.RTickLabel = [];
 ax.GridColor = [0.9 0.9 0.9];
 ax.GridAlpha = 1;
 ax.ThetaColor = 'k';
-ax.FontSize = 11;
+ax.FontSize = FONT_SZ;
 hold off
 
 legend('P-axis','T-axis','Location','northeastoutside')
 
 % Save image
-exportgraphics(gcf, fullfile(resDir, [outfile,'.png']), 'Resolution', 300);
-exportgraphics(gcf, fullfile(resDir, [outfile,'.pdf']), 'ContentType', 'vector');
+exportgraphics(figh, fullfile(resDir, [outfile,'.png']), 'Resolution', DPI, 'BackgroundColor', 'white');
+exportgraphics(figh, fullfile(resDir, [outfile,'.pdf']), 'ContentType', 'vector', 'BackgroundColor', 'white');
 
 fprintf('Figures successfully saved as: %s.png and %s.pdf\n', outfile, outfile);
-
